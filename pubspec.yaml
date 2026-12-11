@@ -1,0 +1,36 @@
+name: editor_jisan_outreach_engine
+description: "Editor Jisan Outreach — Android 24/7 sender + Cupertino companion app (syncs with the Mac through Supabase)"
+publish_to: "none"
+version: 3.7.0+49
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  battery_plus: ^7.1.2
+  cupertino_icons: ^2.0.0
+  enough_mail: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_background_service: ^5.1.0
+  flutter_local_notifications: ^23.0.0
+  http: ^1.6.0
+  intl: ^0.20.3
+  permission_handler: ^13.0.2
+  shared_preferences: ^2.5.6
+  timezone: ^0.11.2
+
+dependency_overrides:
+  flutter_background_service_android:
+    path: ./plugins/flutter_background_service_android
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/countries.json
+    - assets/logo.png
+

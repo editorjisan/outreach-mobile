@@ -1,0 +1,6 @@
+{
+  "versionCode": 49,
+  "versionName": "3.7.0",
+  "apkUrl": "https://github.com/editorjisan/outreach-mobile/releases/download/v3.7.0/EJ-Outreach.apk",
+  "releaseNotes": "Multi-mailbox Zoho + Gmail SMTP/IMAP support (jisan@editorjisan.com + contact@editorjisanhq.com), upgraded Mac setup code sync, and 1-tap GitHub OTA auto-update."
+}
