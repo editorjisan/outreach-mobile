@@ -1,8 +1,8 @@
 {
-  "versionCode": 49,
-  "versionName": "3.7.0",
-  "apkUrl": "https://github.com/editorjisan/outreach-mobile/releases/download/v3.7.0/EJ-Outreach.apk",
-  "sha256": "2d2c8c2c5dd8e1244596c114f078f5fd53648347cdb1bc5a01fc69cdb57b44a3",
-  "releaseNotes": "Multi-mailbox Zoho + Gmail SMTP/IMAP support (jisan@editorjisan.com + contact@editorjisanhq.com), upgraded Mac setup code sync, and zero-touch GitHub OTA auto-update.",
+  "versionCode": 50,
+  "versionName": "3.7.1",
+  "apkUrl": "https://github.com/editorjisan/outreach-mobile/releases/download/v3.7.1/EJ-Outreach.apk",
+  "sha256": "a89b85a9f72239a0ce94cf1dec0840894f16febc575b0f982905e0b10e75538e",
+  "releaseNotes": "v3.7.1: Fix Today screen & sending engine daily quota to use combined multi-mailbox limits synced from Mac (resolves 7/0 display bug).",
   "minSdkVersion": 24
 }
