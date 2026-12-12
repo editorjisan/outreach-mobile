@@ -128,6 +128,25 @@ class Slot {
   String get iso => date.toUtc().toIso8601String();
 }
 
+/// Effective combined daily caps across all active/draining mailboxes.
+/// Prefers `combinedQuota` synced from Mac; falls back to legacy single-mailbox keys.
+({int newLeads, int followups, int total}) effectiveCaps(Map<String, dynamic> settings) {
+  int asInt(dynamic v, int f) => v == null ? f : (num.tryParse(v.toString())?.round() ?? f);
+  final combined = settings['combinedQuota'];
+  if (combined is Map) {
+    return (
+      newLeads: max(0, asInt(combined['newLeads'], 10)),
+      followups: max(0, asInt(combined['followups'], 20)),
+      total: max(1, asInt(combined['total'], 30)),
+    );
+  }
+  return (
+    newLeads: max(0, asInt(settings['dailyMaxNewLeads'], 10)),
+    followups: max(0, asInt(settings['dailyMaxFollowups'], 20)),
+    total: max(1, asInt(settings['dailySafeLimit'], 30)),
+  );
+}
+
 /// Busy times + per-day counts, built from send_logs and the waiting queue (both devices).
 class PlanContext {
   final DateTime now;
@@ -137,9 +156,10 @@ class PlanContext {
   final List<int> busy = [];
 
   PlanContext(this.now, this.settings) {
-    capTotal = max(1, _int(settings['dailySafeLimit'], 30));
-    capNew = max(0, _int(settings['dailyMaxNewLeads'], 10));
-    capFollow = max(0, _int(settings['dailyMaxFollowups'], 20));
+    final caps = effectiveCaps(settings);
+    capTotal = caps.total;
+    capNew = caps.newLeads;
+    capFollow = caps.followups;
     gapMs = max(60, (_num(settings['jitterMinMinutes'], 3) * 60).floor()) * 1000;
   }
 

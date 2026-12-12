@@ -15,7 +15,7 @@ class TodayScreen extends StatelessWidget {
     final snap = m.snap;
     final st = m.syncState();
     final s = snap.settings;
-    int n(String k, int f) => int.tryParse('${s[k] ?? f}') ?? f;
+    final caps = effectiveCaps(s);
     final newSent = snap.logsToday.where((l) => (l['step_number'] ?? 0) == 0).length;
     final folSent = snap.logsToday.length - newSent;
     final unread = snap.campaigns.where((c) => c['status'] == 'replied' && (c['reply_seen'] ?? 0) == 0).length;
@@ -151,9 +151,9 @@ class TodayScreen extends StatelessWidget {
               const SectionTitle('Today'),
               CardBox(
                 child: Column(children: [
-                  Meter('New', newSent, n('dailyMaxNewLeads', 10)),
-                  Meter('Follow-ups', folSent, n('dailyMaxFollowups', 20)),
-                  Meter('Total', snap.logsToday.length, n('dailySafeLimit', 30)),
+                  Meter('New', newSent, caps.newLeads),
+                  Meter('Follow-ups', folSent, caps.followups),
+                  Meter('Total', snap.logsToday.length, caps.total),
                   if ((m.engine['note'] ?? '').toString().isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
