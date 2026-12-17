@@ -1,8 +1,8 @@
 {
-  "versionCode": 50,
-  "versionName": "3.7.1",
-  "apkUrl": "https://github.com/editorjisan/outreach-mobile/releases/download/v3.7.1/EJ-Outreach.apk",
-  "sha256": "a89b85a9f72239a0ce94cf1dec0840894f16febc575b0f982905e0b10e75538e",
-  "releaseNotes": "v3.7.1: Fix Today screen & sending engine daily quota to use combined multi-mailbox limits synced from Mac (resolves 7/0 display bug).",
+  "versionCode": 51,
+  "versionName": "3.7.2",
+  "apkUrl": "https://github.com/editorjisan/outreach-mobile/releases/download/v3.7.2/EJ-Outreach.apk",
+  "sha256": "e1cef9050abd53b5662c58141343e4467653539c21e92c4650a39402163fd61b",
+  "releaseNotes": "v3.7.2: Auto-retry SMTP on Android Doze/socket abort (errno 103) with fresh connection + 5-min network hiccup retry (up to 12 tries) so emails never miss their morning window when Mac is off.",
   "minSdkVersion": 24
 }
