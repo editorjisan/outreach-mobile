@@ -348,7 +348,22 @@ class Engine {
         });
         return _Exec(false, 'Gmail rejected the login — paused 30 min', stop: true);
       }
+      // Network drops (Android Doze socket abort / Wi-Fi blip) are temporary: retry in 5 min (up to 12 tries), same as Mac.
+      final isNetwork = RegExp(
+        r'connection (lost|abort|closed|reset)|errno\s*=\s*103|socketexception|timeoutexception|timed? ?out|handshake|broken pipe|network is unreachable|failed host lookup|econnreset|econnaborted|etimedout',
+        caseSensitive: false,
+      ).hasMatch(msg);
       final attempts = ((step['attempts'] ?? 0) as int) + 1;
+      if (isNetwork && attempts < 12) {
+        await supa.patch('sequence_steps', 'id=eq.${step['id']}&status=eq.scheduled', {
+          'attempts': attempts,
+          'error_message': msg,
+          'scheduled_at': DateTime.now().add(const Duration(minutes: 5)).toUtc().toIso8601String(),
+          'updated_at': nowIso(),
+          'updated_by': kDeviceId
+        });
+        return _Exec(false, 'Network hiccup, will retry in 5 min: $msg');
+      }
       if (attempts >= 3) {
         await supa.patch('sequence_steps', 'id=eq.${step['id']}',
             {'status': 'failed', 'attempts': attempts, 'error_message': msg, 'updated_at': nowIso(), 'updated_by': kDeviceId});

@@ -5,8 +5,8 @@ import 'package:http/http.dart' as http;
 import 'prefs.dart';
 
 const String kDeviceId = 'android_worker_primary';
-const String kAppVersion = '3.7.0';
-const int kAppBuild = 49;
+const String kAppVersion = '3.7.2';
+const int kAppBuild = 51;
 const String kBucket = 'email-attachments';
 
 class SupaError implements Exception {

@@ -313,23 +313,37 @@ Future<SendResult> sendStep({
     return SendResult(messageId, subject, fromEmail, inReplyTo, references, 'test_mode');
   }
 
-  final client = SmtpClient('editorjisan-android', isLogEnabled: false);
-  try {
-    final smtpHost = account!.effectiveSmtpHost;
-    final smtpPort = account.effectiveSmtpPort;
-    final smtpUser = account.effectiveSmtpUser;
-    await client.connectToServer(smtpHost, smtpPort, isSecure: account.smtpSecure, timeout: const Duration(seconds: 30));
-    await client.ehlo().timeout(const Duration(seconds: 30));
-    await client.authenticate(smtpUser, account.pass, AuthMechanism.login).timeout(const Duration(seconds: 30));
-    final res = await client.sendMessage(mime).timeout(const Duration(seconds: 120));
-    if (!res.isOkStatus) throw Exception('SMTP refused: ${res.message}');
-  } finally {
+  final smtpHost = account!.effectiveSmtpHost;
+  final smtpPort = account.effectiveSmtpPort;
+  final smtpUser = account.effectiveSmtpUser;
+  final transientNetRe = RegExp(
+    r'connection (lost|abort|closed|reset)|errno\s*=\s*103|socketexception|timeoutexception|timed? ?out|handshake|broken pipe|network is unreachable|failed host lookup',
+    caseSensitive: false,
+  );
+  const maxSmtpTries = 3;
+  for (var attempt = 1; attempt <= maxSmtpTries; attempt++) {
+    final client = SmtpClient('editorjisan-android', isLogEnabled: false);
     try {
-      await client.quit().timeout(const Duration(seconds: 8));
-    } catch (_) {
+      await client.connectToServer(smtpHost, smtpPort, isSecure: account.smtpSecure, timeout: const Duration(seconds: 30));
+      await client.ehlo().timeout(const Duration(seconds: 30));
+      await client.authenticate(smtpUser, account.pass, AuthMechanism.login).timeout(const Duration(seconds: 30));
+      final res = await client.sendMessage(mime).timeout(const Duration(seconds: 120));
+      if (!res.isOkStatus) throw Exception('SMTP refused: ${res.message}');
+      break;
+    } catch (e) {
+      if (attempt < maxSmtpTries && transientNetRe.hasMatch(e.toString())) {
+        await Future<void>.delayed(Duration(seconds: attempt * 2));
+        continue;
+      }
+      rethrow;
+    } finally {
       try {
-        await client.disconnect();
-      } catch (_) {}
+        await client.quit().timeout(const Duration(seconds: 8));
+      } catch (_) {
+        try {
+          await client.disconnect();
+        } catch (_) {}
+      }
     }
   }
   return SendResult(messageId, subject, fromEmail, inReplyTo, references, 'smtp');
